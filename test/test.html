@@ -1,0 +1,124 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SponsorBlock for Spicetify - tests</title>
+<!-- Open in Chrome. The player and the server are fakes: nothing reaches SponsorBlock. -->
+<body style="background:#121212;color:#fff;font-family:sans-serif">
+<div data-testid="playback-progressbar" style="position:fixed;bottom:40px;left:20%;width:60%;height:12px">
+	<div class="progress-bar" style="height:100%"><div data-testid="progress-bar-background" style="position:absolute;top:4px;height:4px;width:100%;display:flex">
+		<div style="width:100%;background:#555"></div><div data-testid="progress-bar-handle"></div>
+	</div></div>
+</div>
+<pre id="out">RUNNING</pre>
+<script>
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const store = {}, calls = [], seeks = [];
+let ignoreSeeks = false, voteStatus = 200, modal = null;
+const state = { item: { uri: "spotify:track:abc" }, isPaused: false, isBuffering: false, speed: 1, timestamp: Date.now(), positionAsOfTimestamp: 0, duration: 600000 };
+const pos = () => (state.positionAsOfTimestamp + (state.isPaused ? 0 : (Date.now() - state.timestamp) * state.speed)) / 1000;
+const setPos = (s) => Object.assign(state, { positionAsOfTimestamp: s * 1000, timestamp: Date.now() });
+const play = (id, at, o = {}) => { Object.assign(state, { item: { uri: id }, isPaused: false, speed: 1, duration: 600000 }, o); setPos(at); seeks.length = 0; };
+window.Spicetify = {
+	Locale: { _locale: "en" },
+	Player: { origin: { _state: state, seekTo: (ms) => { seeks.push(ms / 1000); if (!ignoreSeeks) setTimeout(() => setPos(ms / 1000), 300); } } },
+	LocalStorage: { get: (k) => store[k] ?? null, set: (k, v) => { store[k] = v; } },
+	PopupModal: { display: ({ content }) => { modal?.remove(); modal = document.createElement("div"); modal.style.cssText = "width:640px;margin:auto"; modal.append(content); document.body.append(modal); } },
+	Menu: { Item: class { constructor(n, e, cb) { window.openSB = cb; } register() {} } },
+	Playbar: { Button: class {} },
+};
+const seg = (a, b, category, UUID, videoDuration = 600) => ({ segment: [a, b], category, UUID, actionType: "skip", videoDuration });
+const DB = {
+	ep1: [seg(10, 40, "sponsor", "A"), seg(40.1, 60, "selfpromo", "B"), seg(100, 130, "sponsor", "C"), seg(200, 230, "intro", "D"), seg(300, 301.2, "sponsor", "S"), seg(570, 600, "sponsor", "END")],
+	shifted: [seg(10, 40, "sponsor", "X", 700)],
+};
+window.fetch = async (url, init = {}) => {
+	url = new URL(url); calls.push({ url, init });
+	if (url.pathname.startsWith("/api/skipSegments/")) {
+		// "other" shares the hash prefix and must be ignored.
+		return new Response(JSON.stringify([...Object.entries(DB), ["other", [seg(1, 500, "sponsor", "Z")]]].map(([videoID, segments]) => ({ videoID, segments }))));
+	}
+	if (url.pathname === "/api/skipSegments") return new Response(JSON.stringify([{ UUID: "NEW" }]));
+	return new Response("", { status: voteStatus });
+};
+</script>
+<script src="../sponsorblock.js"></script>
+<script>
+const out = []; let failed = 0;
+const check = (name, ok, info = "") => { if (!ok) failed++; out.push(`${ok ? "ok  " : "FAIL"} ${name} ${ok ? "" : JSON.stringify(info)}`); };
+const toast = () => document.querySelector(".sb-toast")?.textContent ?? "";
+const click = (root, text) => { const b = [...document.querySelectorAll(`${root} button`)].find((x) => x.textContent === text); if (!b) throw new Error("no button " + text); b.click(); };
+const E = (id) => `spotify:episode:${id}`;
+(async () => {
+	await wait(600);
+	check("music track: no request, no seek", !calls.length && !seeks.length);
+
+	play(E("ep1"), 5); await wait(700);
+	const u = calls[0].url;
+	const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ep1")))].map((b) => b.toString(16).padStart(2, "0")).join("");
+	check("request uses 5-digit hash prefix", u.pathname === `/api/skipSegments/${digest.slice(0, 5)}`, u.href);
+	check("service=Spotify and default categories", u.searchParams.get("service") === "Spotify" && u.searchParams.get("categories") === '["sponsor","selfpromo","interaction"]', u.search);
+	check("episode id is not sent", !u.href.includes("ep1"));
+	check("overlay drawn", document.querySelectorAll(".sb-bar").length === 5, document.querySelectorAll(".sb-bar").length);
+	check("nothing skipped before segment", !seeks.length, seeks);
+
+	setPos(11); await wait(1500);
+	check("adjacent segments skipped in one seek", seeks.length === 1 && Math.abs(seeks[0] - 60.05) < 0.01, seeks);
+	check("toast shown", toast().includes("Sponsor + Self-promotion"), toast());
+	click(".sb-toast", "Undo"); await wait(2000);
+	check("undo returns to start and plays through", seeks.length === 2 && seeks[1] === 10 && pos() > 11 && pos() < 14, [seeks, pos()]);
+
+	setPos(300.1); seeks.length = 0; await wait(1000);
+	check("short segment skipped once", seeks.length === 1, seeks);
+	click(".sb-toast", "Undo"); await wait(2500);
+	check("undo of a short segment does not re-skip", seeks.length === 2, seeks);
+
+	setPos(205); seeks.length = 0; await wait(600);
+	check("disabled category ignored", !seeks.length, seeks);
+
+	setPos(571); await wait(1500);
+	check("segment at end lands inside the episode, once", seeks.length === 1 && seeks[0] === 599.5, seeks);
+
+	ignoreSeeks = true; setPos(101); seeks.length = 0; await wait(6000);
+	check("refused seek is not retried forever", seeks.length === 1, seeks);
+	ignoreSeeks = false;
+
+	play(E("ep1"), 70, { speed: 2 }); await wait(400); setPos(97); await wait(1200);
+	check("1.2s at 2x is not yet a skip", !seeks.length, seeks); await wait(1200);
+	check("playback speed is taken into account", seeks.length === 1 && Math.abs(seeks[0] - 130.05) < 0.01, seeks);
+
+	play(E("shifted"), 11); await wait(1200);
+	check("different duration asks instead of skipping", !seeks.length && toast().includes("timings may be off"), [seeks, toast()]);
+	click(".sb-toast", "Skip"); await wait(800);
+	check("manual skip works", seeks.length === 1 && Math.abs(seeks[0] - 40.05) < 0.01, seeks);
+
+	play(E("ep1"), 105, { isPaused: true }); await wait(900);
+	check("paused: no skip", !seeks.length, seeks);
+
+	calls.length = 0; openSB(); await wait(100);
+	const row = [...modal.querySelectorAll(".sb-row")].find((r) => r.textContent.includes("1:40.00"));
+	[...row.querySelectorAll("button")].find((b) => b.textContent === "👎").click(); await wait(300);
+	const v = calls[0];
+	check("downvote request", v.url.pathname === "/api/voteOnSponsorTime" && v.init.method === "POST" && v.url.searchParams.get("UUID") === "C" && v.url.searchParams.get("type") === "0" && v.url.searchParams.get("userID").length === 36, v.url.href);
+	check("vote has no custom header (CORS)", !v.init.headers);
+	state.isPaused = false; setPos(105); await wait(900);
+	check("downvoted segment is no longer skipped", !seeks.length, seeks);
+	voteStatus = 403;
+	[...[...modal.querySelectorAll(".sb-row")].find((r) => r.textContent.includes("0:10.00")).querySelectorAll("button")].find((b) => b.textContent === "👍").click(); await wait(300);
+	check("vote failure reported", toast().includes("HTTP 403"), toast()); voteStatus = 200;
+
+	calls.length = 0; state.isPaused = true; setPos(400); await wait(400);
+	click(".sb-panel", "Mark segment START here"); await wait(100);
+	check("draft marker drawn", !!document.querySelector(".sb-marker"));
+	setPos(430); await wait(300); click(".sb-panel", "Set END here");
+	click(".sb-panel", "Submit to SponsorBlock"); await wait(400);
+	const body = JSON.parse(calls.at(-1).init.body);
+	check("submission body", body.service === "Spotify" && body.videoID === "ep1" && body.videoDuration === 600 && body.segments[0].segment.join() === "400,430" && body.segments[0].category === "sponsor" && body.segments[0].actionType === "skip", body);
+	state.isPaused = false; setPos(402); seeks.length = 0; await wait(900);
+	check("own submission is skipped", seeks.length === 1 && Math.abs(seeks[0] - 430.05) < 0.01, seeks);
+
+	play("spotify:track:abc", 11); await wait(900);
+	check("back to music: no seek, overlay removed", !seeks.length && !document.querySelector(".sb-layer"), seeks);
+
+	if (location.hash === "#preview") { modal.remove(); document.getElementById("out").remove(); play(E("ep1"), 11); await wait(900); openSB(); modal.style.cssText += ";height:460px;overflow:hidden"; return; }
+	document.getElementById("out").textContent = out.join("\n") + `\n${failed ? "FAILED " + failed : "ALL PASSED " + out.length}`;
+})().catch((e) => { document.getElementById("out").textContent = out.join("\n") + "\nCRASH " + e.stack; });
+</script>

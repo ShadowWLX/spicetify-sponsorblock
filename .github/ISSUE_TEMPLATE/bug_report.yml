@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A wrong or missing segment is not a bug in the extension: vote on it or submit one from the SponsorBlock panel.
+        **Never post your private SponsorBlock ID.**
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: episode
+    attributes:
+      label: Episode link
+      placeholder: https://open.spotify.com/episode/...
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Extension, Spotify, Spicetify (`spicetify -v`) and operating system.
+      placeholder: Extension 1.0.0, Spotify 1.3.14, Spicetify 2.46.7, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors
+      description: Run `spicetify enable-devtools`, then open the console in Spotify with Ctrl+Shift+I.
+      render: text
