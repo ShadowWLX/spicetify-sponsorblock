@@ -50,7 +50,7 @@ If the episode length differs from the one the segment was submitted for (usuall
 - **A segment is wrong.** Downvote it: it will no longer be skipped for you, and your vote helps everyone.
 - **The shield button is missing.** Run `spicetify apply` again, which is needed after most Spotify updates.
 
-Still stuck? [Open an issue](https://github.com/ShadowWLX/spicetify-sponsorblock/issues/new/choose).
+Still stuck? [Open an issue](https://github.com/ShadowWLX/spicetify-sponsorblock/issues/new/choose) or ask in the [r/spicetify thread](https://www.reddit.com/r/spicetify/s/njrSQadtMR).
 
 ## Privacy
 
