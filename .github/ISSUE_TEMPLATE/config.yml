@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Segment guidelines
+    url: https://wiki.sponsor.ajay.app/w/Spot_SponsorBlock:Guidelines
+    about: What counts as a sponsor, an intro, filler, and so on.
+  - name: Spicetify help
+    url: https://spicetify.app/docs/faq
+    about: Problems installing or applying Spicetify itself.

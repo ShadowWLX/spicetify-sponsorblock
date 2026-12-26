@@ -2,6 +2,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-26
+
+### Changed
+
+- The segment list shows times in whole seconds, so each segment fits on one line.
+- Real Spotify screenshots in the README and the Marketplace card.
+
 ## [1.0.0] - 2026-12-26
 
 First release.

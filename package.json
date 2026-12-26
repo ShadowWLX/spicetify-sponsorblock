@@ -1,6 +1,6 @@
 {
 	"name": "spicetify-sponsorblock",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"private": true,
 	"description": "SponsorBlock for Spotify podcasts, as a Spicetify extension",
 	"license": "GPL-3.0-only",

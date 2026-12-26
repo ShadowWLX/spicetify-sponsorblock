@@ -20,7 +20,7 @@
 
 	// ---------------------------------------------------------------- constants
 
-	const VERSION = "1.0.0";
+	const VERSION = "1.0.1";
 	const CLIENT = `Spicetify-SponsorBlock/${VERSION}`;
 	const DEFAULT_SERVER = "https://sponsor.ajay.app";
 	const POLL_MS = 250;
@@ -480,6 +480,7 @@
 		const rest = ((cs % 6000) / 100).toFixed(2).padStart(5, "0");
 		return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
 	};
+	const shortTime = (sec) => formatTime(Math.round(sec)).slice(0, -3);
 	const parseTime = (text) => {
 		const parts = text.trim().replace(",", ".").split(":");
 		if (parts.length > 3 || !parts.every((x) => /^\d+(\.\d+)?$/.test(x))) return NaN;
@@ -646,7 +647,7 @@
 			h(
 				"span",
 				{ className: "sb-grow" },
-				`${CATEGORIES[s.category]?.name ?? s.category} · ${formatTime(s.start)} → ${formatTime(s.end)}`,
+				`${CATEGORIES[s.category]?.name ?? s.category} · ${shortTime(s.start)} → ${shortTime(s.end)}`,
 				s.mine && ` · ${L("mine", "le mien")}`,
 				timingsUncertain(s) && ` · ${L("timings uncertain", "minutage incertain")}`
 			),

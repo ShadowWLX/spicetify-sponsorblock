@@ -6,7 +6,7 @@
 
 Automatically skips sponsors and other unwanted segments in Spotify **podcasts**, using the crowdsourced [SponsorBlock](https://sponsor.ajay.app) database.
 
-![Preview](preview.png)
+![A skipped segment in Spotify, with undo and vote buttons](assets/skip.png)
 
 ## Features
 
@@ -35,9 +35,22 @@ spicetify apply
 
 Open the panel with the shield button in the player, a right click on the progress bar, or the profile menu.
 
+![The shield button in the player bar](assets/button.png)
+
+<img src="assets/panel.png" alt="The SponsorBlock panel: segments of the episode, settings and categories" width="480">
+
 To submit a segment, play an episode, click **Mark segment START here**, go to the end of the segment, click **Set END here**, adjust the times and submit. Submissions are public, so please read the [guidelines](https://wiki.sponsor.ajay.app/w/Spot_SponsorBlock:Guidelines) first.
 
 If the episode length differs from the one the segment was submitted for (usually because of dynamically inserted ads), the extension asks before skipping, because the timings may be off.
+
+## Troubleshooting
+
+- **Nothing is skipped.** Open the panel while the episode plays. If it lists no segment, nobody has submitted one yet: you can be the first. If it does, check that the category is set to "Auto skip".
+- **It asks instead of skipping.** The category is set to "Ask", or the episode length does not match (see above).
+- **A segment is wrong.** Downvote it: it will no longer be skipped for you, and your vote helps everyone.
+- **The shield button is missing.** Run `spicetify apply` again, which is needed after most Spotify updates.
+
+Still stuck? [Open an issue](https://github.com/ShadowWLX/spicetify-sponsorblock/issues/new/choose).
 
 ## Privacy
 

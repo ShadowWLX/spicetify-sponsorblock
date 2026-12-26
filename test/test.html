@@ -94,7 +94,7 @@ const E = (id) => `spotify:episode:${id}`;
 	check("paused: no skip", !seeks.length, seeks);
 
 	calls.length = 0; openSB(); await wait(100);
-	const row = [...modal.querySelectorAll(".sb-row")].find((r) => r.textContent.includes("1:40.00"));
+	const row = [...modal.querySelectorAll(".sb-row")].find((r) => r.textContent.includes("1:40 "));
 	[...row.querySelectorAll("button")].find((b) => b.textContent === "👎").click(); await wait(300);
 	const v = calls[0];
 	check("downvote request", v.url.pathname === "/api/voteOnSponsorTime" && v.init.method === "POST" && v.url.searchParams.get("UUID") === "C" && v.url.searchParams.get("type") === "0" && v.url.searchParams.get("userID").length === 36, v.url.href);
@@ -102,7 +102,7 @@ const E = (id) => `spotify:episode:${id}`;
 	state.isPaused = false; setPos(105); await wait(900);
 	check("downvoted segment is no longer skipped", !seeks.length, seeks);
 	voteStatus = 403;
-	[...[...modal.querySelectorAll(".sb-row")].find((r) => r.textContent.includes("0:10.00")).querySelectorAll("button")].find((b) => b.textContent === "👍").click(); await wait(300);
+	[...[...modal.querySelectorAll(".sb-row")].find((r) => r.textContent.includes("0:10 ")).querySelectorAll("button")].find((b) => b.textContent === "👍").click(); await wait(300);
 	check("vote failure reported", toast().includes("HTTP 403"), toast()); voteStatus = 200;
 
 	calls.length = 0; state.isPaused = true; setPos(400); await wait(400);
