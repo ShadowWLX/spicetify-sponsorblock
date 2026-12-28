@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-28
+
+### Changed
+
+- Submitting segments is paused. Podcasts with dynamic ads give each listener a different audio file, so the submitted times could be wrong for everyone else. Skipping and voting still work.
+
 ## [1.0.1] - 2026-12-26
 
 ### Changed

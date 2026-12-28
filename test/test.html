@@ -11,7 +11,7 @@
 <pre id="out">RUNNING</pre>
 <script>
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const store = {}, calls = [], seeks = [];
+const store = { "sponsorblock:drafts": JSON.stringify({ ep1: { start: 400, category: "sponsor" } }) }, calls = [], seeks = [];
 let ignoreSeeks = false, voteStatus = 200, modal = null;
 const state = { item: { uri: "spotify:track:abc" }, isPaused: false, isBuffering: false, speed: 1, timestamp: Date.now(), positionAsOfTimestamp: 0, duration: 600000 };
 const pos = () => (state.positionAsOfTimestamp + (state.isPaused ? 0 : (Date.now() - state.timestamp) * state.speed)) / 1000;
@@ -106,14 +106,10 @@ const E = (id) => `spotify:episode:${id}`;
 	check("vote failure reported", toast().includes("HTTP 403"), toast()); voteStatus = 200;
 
 	calls.length = 0; state.isPaused = true; setPos(400); await wait(400);
-	click(".sb-panel", "Mark segment START here"); await wait(100);
-	check("draft marker drawn", !!document.querySelector(".sb-marker"));
-	setPos(430); await wait(300); click(".sb-panel", "Set END here");
-	click(".sb-panel", "Submit to SponsorBlock"); await wait(400);
-	const body = JSON.parse(calls.at(-1).init.body);
-	check("submission body", body.service === "Spotify" && body.videoID === "ep1" && body.videoDuration === 600 && body.segments[0].segment.join() === "400,430" && body.segments[0].category === "sponsor" && body.segments[0].actionType === "skip", body);
-	state.isPaused = false; setPos(402); seeks.length = 0; await wait(900);
-	check("own submission is skipped", seeks.length === 1 && Math.abs(seeks[0] - 430.05) < 0.01, seeks);
+	const labels = [...modal.querySelectorAll("button")].map((b) => b.textContent);
+	check("submitting is paused", modal.textContent.includes("Submitting segments is paused") && !labels.some((l) => /Mark segment|Set END|Submit/.test(l)), labels);
+	check("old draft is not drawn", !document.querySelector(".sb-marker"));
+	check("nothing submitted", !calls.some((c) => c.url.pathname === "/api/skipSegments"));
 
 	play("spotify:track:abc", 11); await wait(900);
 	check("back to music: no seek, overlay removed", !seeks.length && !document.querySelector(".sb-layer"), seeks);
