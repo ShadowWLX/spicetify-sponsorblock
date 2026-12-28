@@ -20,7 +20,7 @@
 
 	// ---------------------------------------------------------------- constants
 
-	const VERSION = "1.0.1";
+	const VERSION = "1.0.2";
 	const CLIENT = `Spicetify-SponsorBlock/${VERSION}`;
 	const DEFAULT_SERVER = "https://sponsor.ajay.app";
 	const POLL_MS = 250;
@@ -29,6 +29,9 @@
 	const CHAIN_GAP = 0.3; // seconds between two segments still skipped in one go
 	const MIN_GAIN = 0.8; // never seek to save less than this
 	const DURATION_TOLERANCE = 5; // seconds, see timingsUncertain()
+	// Podcasts with dynamic ads give each listener a different file, so segments
+	// sent from them are wrong for everyone else. Off until they are detected.
+	const SUBMISSIONS_ENABLED = false;
 
 	const isFrench = (Spicetify.Locale?._locale || navigator.language || "en").toLowerCase().startsWith("fr");
 	const L = (en, fr) => (isFrench ? fr : en);
@@ -136,6 +139,7 @@
 	}
 
 	const submitSegment = async (episodeID, { start, end, category }, videoDuration) => {
+		if (!SUBMISSIONS_ENABLED) throw new Error(L("Submissions are paused.", "Les envois sont en pause."));
 		const text = await request(apiURL("/api/skipSegments"), {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -528,7 +532,7 @@
 		for (const el of document.querySelectorAll(".sb-layer")) el.remove();
 		if (!options.enabled || !options.showOverlay || !episodeID || !duration) return;
 		const visible = segments.filter((s) => options.actions[s.category] !== "off" && !hidden.has(s.uuid) && s.start < duration);
-		const draft = drafts[episodeID];
+		const draft = SUBMISSIONS_ENABLED && drafts[episodeID];
 		if (!visible.length && !draft) return;
 		for (const track of document.querySelectorAll(TRACK)) {
 			const layer = h("div", { className: "sb-layer" });
@@ -547,7 +551,7 @@
 	function attachOverlay() {
 		const layers = document.querySelectorAll(".sb-layer").length;
 		if (layers && layers !== document.querySelectorAll(TRACK).length) drawOverlay();
-		else if (!layers && (segments.length || drafts[episodeID])) drawOverlay();
+		else if (!layers && (segments.length || (SUBMISSIONS_ENABLED && drafts[episodeID]))) drawOverlay();
 	}
 
 	// Right click on the bar opens the panel, without also starting a seek.
@@ -618,22 +622,32 @@
 		return [
 			h("h3", { style: "margin-top:0" }, `${L("This episode", "Cet épisode")} (${segments.length})`),
 			message && h("p", {}, message),
-			!message && !segments.length && h("p", {}, L("No segment yet. Be the first to add one!", "Aucun segment pour l'instant. Ajoute le premier !")),
+			!message && !segments.length && h("p", {}, L("No segment yet.", "Aucun segment pour l'instant.")),
 			...segments.map(segmentRow),
-			h(
-				"div",
-				{ className: "sb-row" },
-				draft
-					? [
-							button(L("Set END here", "Marquer la FIN ici"), () => openForm({ ...draft, end: Math.max(now(), draft.start + 1) }), { className: "sb-primary" }),
-							button(L("Move start here", "Déplacer le début ici"), () => setDraft(id, { ...draft, start: now() })),
-							button(L("Discard", "Abandonner"), () => setDraft(id, null)),
-							h("span", {}, `${L("Start:", "Début :")} ${formatTime(draft.start)}`),
-						]
-					: button(L("Mark segment START here", "Marquer le DÉBUT d'un segment ici"), () => setDraft(id, { start: now(), category: "sponsor" }), {
-							className: "sb-primary",
-						})
-			),
+			!SUBMISSIONS_ENABLED &&
+				h(
+					"p",
+					{},
+					L(
+						"Submitting segments is paused: on podcasts with dynamic ads, the timings would be wrong for other listeners.",
+						"L'envoi de segments est en pause : sur les podcasts avec pubs dynamiques, le minutage serait faux pour les autres auditeurs."
+					)
+				),
+			SUBMISSIONS_ENABLED &&
+				h(
+					"div",
+					{ className: "sb-row" },
+					draft
+						? [
+								button(L("Set END here", "Marquer la FIN ici"), () => openForm({ ...draft, end: Math.max(now(), draft.start + 1) }), { className: "sb-primary" }),
+								button(L("Move start here", "Déplacer le début ici"), () => setDraft(id, { ...draft, start: now() })),
+								button(L("Discard", "Abandonner"), () => setDraft(id, null)),
+								h("span", {}, `${L("Start:", "Début :")} ${formatTime(draft.start)}`),
+							]
+						: button(L("Mark segment START here", "Marquer le DÉBUT d'un segment ici"), () => setDraft(id, { start: now(), category: "sponsor" }), {
+								className: "sb-primary",
+							})
+				),
 		].filter(Boolean);
 	}
 

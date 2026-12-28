@@ -7,7 +7,7 @@
 Automatically skips sponsors and other unwanted segments in Spotify **podcasts**, using the crowdsourced [SponsorBlock](https://sponsor.ajay.app) database.
 
 > [!WARNING]
-> **Known issue: please do not submit segments from this extension for now.**
+> **Known issue: submitting segments is paused since version 1.0.2.** If you still have an older version, please do not submit.
 >
 > Some podcasts insert ads into the audio file when it is delivered, so each listener can get a different file with different timings. This extension does not detect those episodes yet. A segment submitted on one of them can be wrong for everyone else, and a skip can land in the wrong place.
 >
@@ -21,7 +21,7 @@ Automatically skips sponsors and other unwanted segments in Spotify **podcasts**
 - Four modes per category: off, show only, ask, auto skip.
 - Coloured segments on the progress bar.
 - Undo, upvote or downvote right after a skip.
-- Submit your own segments.
+- Submit your own segments (paused for now).
 - Follows the playback speed.
 - English and French interface.
 
@@ -46,7 +46,7 @@ Open the panel with the shield button in the player, a right click on the progre
 
 <img src="assets/panel.png" alt="The SponsorBlock panel: segments of the episode, settings and categories" width="480">
 
-**Submitting is discouraged for now, see the known issue at the top.** To submit a segment, play an episode, click **Mark segment START here**, go to the end of the segment, click **Set END here**, adjust the times and submit. Submissions are public, so please read the [guidelines](https://wiki.sponsor.ajay.app/w/Spot_SponsorBlock:Guidelines) first.
+**Submitting is paused for now, see the known issue at the top.** Normally, to submit a segment, play an episode, click **Mark segment START here**, go to the end of the segment, click **Set END here**, adjust the times and submit. Submissions are public, so please read the [guidelines](https://wiki.sponsor.ajay.app/w/Spot_SponsorBlock:Guidelines) first.
 
 If the episode length differs from the one the segment was submitted for (usually because of dynamically inserted ads), the extension asks before skipping, because the timings may be off.
 
