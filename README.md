@@ -6,6 +6,13 @@
 
 Automatically skips sponsors and other unwanted segments in Spotify **podcasts**, using the crowdsourced [SponsorBlock](https://sponsor.ajay.app) database.
 
+> [!WARNING]
+> **Known issue: please do not submit segments from this extension for now.**
+>
+> Some podcasts insert ads into the audio file when it is delivered, so each listener can get a different file with different timings. This extension does not detect those episodes yet. A segment submitted on one of them can be wrong for everyone else, and a skip can land in the wrong place.
+>
+> New features are on hold while I look for a fix. Until then, you can set the categories to "Ask" to avoid wrong skips. Thanks to the Spot-SponsorBlock developer for reporting it. If you know how the desktop client picks the audio file of an episode, [please open an issue](https://github.com/ShadowWLX/spicetify-sponsorblock/issues/new/choose).
+
 ![A skipped segment in Spotify, with undo and vote buttons](assets/skip.png)
 
 ## Features
@@ -39,13 +46,13 @@ Open the panel with the shield button in the player, a right click on the progre
 
 <img src="assets/panel.png" alt="The SponsorBlock panel: segments of the episode, settings and categories" width="480">
 
-To submit a segment, play an episode, click **Mark segment START here**, go to the end of the segment, click **Set END here**, adjust the times and submit. Submissions are public, so please read the [guidelines](https://wiki.sponsor.ajay.app/w/Spot_SponsorBlock:Guidelines) first.
+**Submitting is discouraged for now, see the known issue at the top.** To submit a segment, play an episode, click **Mark segment START here**, go to the end of the segment, click **Set END here**, adjust the times and submit. Submissions are public, so please read the [guidelines](https://wiki.sponsor.ajay.app/w/Spot_SponsorBlock:Guidelines) first.
 
 If the episode length differs from the one the segment was submitted for (usually because of dynamically inserted ads), the extension asks before skipping, because the timings may be off.
 
 ## Troubleshooting
 
-- **Nothing is skipped.** Open the panel while the episode plays. If it lists no segment, nobody has submitted one yet: you can be the first. If it does, check that the category is set to "Auto skip".
+- **Nothing is skipped.** Open the panel while the episode plays. If it lists no segment, nobody has submitted one yet. If it does, check that the category is set to "Auto skip".
 - **It asks instead of skipping.** The category is set to "Ask", or the episode length does not match (see above).
 - **A segment is wrong.** Downvote it: it will no longer be skipped for you, and your vote helps everyone.
 - **The shield button is missing.** Run `spicetify apply` again, which is needed after most Spotify updates.
